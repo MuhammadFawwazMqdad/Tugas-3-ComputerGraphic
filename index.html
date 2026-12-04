@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dunia 3D - Ruangan Mushola</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="ui-panel">
+    <h3>Mushola 3D</h3>
+    
+    <div class="control-group">
+      <label>Sudut Pandang Kamera:</label>
+      <button id="btn-front">Tampak Depan</button>
+      <button id="btn-top">Tampak Atas</button>
+    </div>
+
+    <div class="control-group">
+      <label>Suasana Pencahayaan:</label>
+      <button id="btn-day">Mode Siang</button>
+      <button id="btn-night">Mode Malam</button>
+    </div>
+
+    <div class="control-group">
+      <label for="light-intensity">Intensitas Cahaya: <span id="val-intensity">1.5</span></label>
+      <input type="range" id="light-intensity" min="0" max="4" step="0.1" value="1.5">
+      
+      <label for="light-color">Warna Cahaya:</label>
+      <input type="color" id="light-color" value="#fff5e4">
+    </div>
+
+    <div class="control-group">
+      <label>Transformasi Objek (Klik objek dulu):</label>
+      <button id="mode-translate">Geser (Posisi)</button>
+      <button id="mode-rotate">Putar (Rotasi)</button>
+      <button id="mode-scale">Ubah Ukuran (Skala)</button>
+    </div>
+  </div>
+
+  <!-- Import Map Three.js -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+  <script type="module" src="main.js"></script>
+</body>
+</html>
