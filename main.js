@@ -82,6 +82,116 @@ window.addEventListener('resize', () => {
   camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth, window.innerHeight);
 });
+const interactiveObjects = [];
+
+function registerInteractive(obj, name) {
+  obj.name = name;
+  obj.traverse((child) => {
+    if (child.isMesh) {
+      child.castShadow = true;
+      child.receiveShadow = true;
+    }
+  });
+  scene.add(obj);
+  interactiveObjects.push(obj);
+  return obj;
+}
+
+const karpetMesh = new THREE.Mesh(
+  new THREE.BoxGeometry(8.5, 0.04, 4.2),
+  new THREE.MeshStandardMaterial({ color: 0x145a32, roughness: 0.9 })
+);
+karpetMesh.position.set(0, 0.02, -1.8);
+registerInteractive(karpetMesh, 'Karpet Sajadah');
+
+const mihrabGroup = new THREE.Group();
+const woodDark = new THREE.MeshStandardMaterial({ color: 0x4e342e, roughness: 0.4 });
+const goldMat = new THREE.MeshStandardMaterial({ color: 0xd4af37, roughness: 0.3, metalness: 0.7 });
+
+const mLeft = new THREE.Mesh(new THREE.BoxGeometry(0.35, 3.2, 0.45), woodDark);
+mLeft.position.set(-1.3, 1.6, 0);
+const mRight = new THREE.Mesh(new THREE.BoxGeometry(0.35, 3.2, 0.45), woodDark);
+mRight.position.set(1.3, 1.6, 0);
+
+const mArch = new THREE.Mesh(new THREE.CylinderGeometry(1.48, 1.48, 0.45, 24, 1, false, 0, Math.PI), woodDark);
+mArch.rotation.z = Math.PI / 2;
+mArch.rotation.y = Math.PI / 2;
+mArch.position.set(0, 3.2, 0);
+
+const calCenter = new THREE.Mesh(
+  new THREE.BoxGeometry(2.2, 2.8, 0.15),
+  new THREE.MeshStandardMaterial({ color: 0x1b4332 })
+);
+calCenter.position.set(0, 1.7, -0.05);
+
+const goldBorder = new THREE.Mesh(new THREE.BoxGeometry(2.35, 2.95, 0.1), goldMat);
+goldBorder.position.set(0, 1.7, -0.08);
+
+mihrabGroup.add(mLeft, mRight, mArch, calCenter, goldBorder);
+mihrabGroup.position.set(0, 0, -5.65);
+registerInteractive(mihrabGroup, 'Mihrab Imam');
+
+const mimbarGroup = new THREE.Group();
+const mimbarWood = new THREE.MeshStandardMaterial({ color: 0x6d4c41, roughness: 0.45 });
+
+const baseMimbar = new THREE.Mesh(new THREE.BoxGeometry(1.3, 1.1, 1.4), mimbarWood);
+baseMimbar.position.set(0, 0.55, 0);
+
+const step1 = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.35, 0.4), mimbarWood);
+step1.position.set(0, 0.175, 0.85);
+
+const frontDesk = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.45, 0.15), woodDark);
+frontDesk.position.set(0, 1.3, -0.62);
+frontDesk.rotation.x = -0.25;
+
+[[-0.58, -0.6], [0.58, -0.6], [-0.58, 0.6], [0.58, 0.6]].forEach(([x, z]) => {
+  const post = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.75, 8), goldMat);
+  post.position.set(x, 1.45, z);
+  mimbarGroup.add(post);
+});
+
+mimbarGroup.add(baseMimbar, step1, frontDesk);
+mimbarGroup.position.set(2.8, 0, -4.6);
+registerInteractive(mimbarGroup, 'Mimbar Khutbah');
+
+const rakGroup = new THREE.Group();
+const rakBack = new THREE.Mesh(new THREE.BoxGeometry(0.45, 2.1, 1.8), woodDark);
+rakBack.position.set(-0.18, 1.05, 0);
+rakGroup.add(rakBack);
+
+const bookColors = [0x1b5e20, 0x0d47a1, 0x880e4f, 0x4a148c, 0xd4af37];
+for (let level = 0; level < 4; level++) {
+  const yPos = 0.2 + level * 0.55;
+  const shelf = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.05, 1.8), mimbarWood);
+  shelf.position.set(0, yPos, 0);
+  rakGroup.add(shelf);
+
+  if (level < 3) {
+    for (let b = 0; b < 12; b++) {
+      const book = new THREE.Mesh(
+        new THREE.BoxGeometry(0.32, 0.36, 0.08),
+        new THREE.MeshStandardMaterial({ color: bookColors[(b + level) % bookColors.length], roughness: 0.6 })
+      );
+      book.position.set(0.02, yPos + 0.2, -0.7 + b * 0.11);
+      rakGroup.add(book);
+    }
+  }
+}
+rakGroup.position.set(-5.5, 0, -2.2);
+registerInteractive(rakGroup, 'Rak Al-Quran');
+
+const lampGroup = new THREE.Group();
+const cable = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 1.2, 8), woodDark);
+cable.position.y = 0.6;
+const ringGold = new THREE.Mesh(new THREE.TorusGeometry(0.65, 0.04, 12, 32), goldMat);
+ringGold.rotation.x = Math.PI / 2;
+const bulb = new THREE.Mesh(
+  new THREE.SphereGeometry(0.28, 20, 20),
+  new THREE.MeshStandardMaterial({ color: 0xfff9c4, emissive: 0xffb300, emissiveIntensity: 1.5 })
+);
+lampGroup.add(cable, ringGold, bulb);
+lampGroup.position.set(0, 4.3, -1);
+registerInteractive(lampGroup, 'Lampu Gantung');
 
 function animate() {
   requestAnimationFrame(animate);
