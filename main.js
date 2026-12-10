@@ -17,6 +17,100 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.1;
 document.body.appendChild(renderer.domElement);
 
+function createTileTexture() {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512; canvas.height = 512;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#ece6d8';
+  ctx.fillRect(0, 0, 512, 512);
+  ctx.strokeStyle = '#c5bca8';
+  ctx.lineWidth = 4;
+  for (let i = 0; i <= 512; i += 128) {
+    ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, 512); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(512, i); ctx.stroke();
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(4, 4);
+  return tex;
+}
+
+function createCarpetTexture() {
+  const canvas = document.createElement('canvas');
+  canvas.width = 1024; canvas.height = 512;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#145a32';
+  ctx.fillRect(0, 0, 1024, 512);
+  ctx.strokeStyle = '#d4af37';
+  ctx.lineWidth = 10;
+  ctx.strokeRect(10, 10, 1004, 492);
+  const slotW = 1024 / 8;
+  for (let i = 0; i < 8; i++) {
+    const x = i * slotW;
+    ctx.strokeStyle = '#d4af37';
+    ctx.lineWidth = 4;
+    ctx.strokeRect(x + 12, 30, slotW - 24, 452);
+    ctx.beginPath();
+    ctx.arc(x + slotW / 2, 110, 35, Math.PI, 0);
+    ctx.stroke();
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(1, 2);
+  return tex;
+}
+
+function createCalligraphyTexture(text, bg = '#1a252f', fg = '#f1c40f') {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512; canvas.height = 512;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, 512, 512);
+  ctx.strokeStyle = fg;
+  ctx.lineWidth = 16;
+  ctx.strokeRect(20, 20, 472, 472);
+  ctx.fillStyle = fg;
+  ctx.font = 'bold 150px serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(text, 256, 265);
+  return new THREE.CanvasTexture(canvas);
+}
+
+function createClockTexture() {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512; canvas.height = 256;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#111111';
+  ctx.fillRect(0, 0, 512, 256);
+  ctx.strokeStyle = '#d4af37';
+  ctx.lineWidth = 10;
+  ctx.strokeRect(8, 8, 496, 240);
+  ctx.fillStyle = '#ff3b30';
+  ctx.font = 'bold 78px monospace';
+  ctx.textAlign = 'center';
+  ctx.fillText('12:05', 256, 105);
+  ctx.fillStyle = '#2ecc71';
+  ctx.font = 'bold 26px sans-serif';
+  ctx.fillText('DZUHUR 11:58  |  ASHAR 15:18', 256, 185);
+  return new THREE.CanvasTexture(canvas);
+}
+
+function createFallbackPhotoTexture() {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512; canvas.height = 340;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#2c3e50';
+  ctx.fillRect(0, 0, 512, 340);
+  ctx.fillStyle = '#ecf0f1';
+  ctx.font = 'bold 24px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('FOTO PENGURUS DKM', 256, 150);
+  ctx.font = '16px sans-serif';
+  ctx.fillText('(Simpan foto di assets/foto-kelompok.jpg)', 256, 190);
+  return new THREE.CanvasTexture(canvas);
+}
+
 const orbit = new OrbitControls(camera, renderer.domElement);
 orbit.enableDamping = true;
 orbit.target.set(0, 1.8, -1.5);
@@ -40,7 +134,7 @@ scene.add(sunLight);
 
 const floor = new THREE.Mesh(
   new THREE.BoxGeometry(12, 0.3, 12),
-  new THREE.MeshStandardMaterial({ color: 0xece6d8, roughness: 0.3, metalness: 0.1 })
+  new THREE.MeshStandardMaterial({ map: createTileTexture(), roughness: 0.3, metalness: 0.1 })
 );
 floor.position.y = -0.15;
 floor.receiveShadow = true;
@@ -77,11 +171,6 @@ const pillarMat = new THREE.MeshStandardMaterial({ color: 0xe8e0d0, roughness: 0
   scene.add(pillar);
 });
 
-window.addEventListener('resize', () => {
-  camera.aspect = window.innerWidth / window.innerHeight;
-  camera.updateProjectionMatrix();
-  renderer.setSize(window.innerWidth, window.innerHeight);
-});
 const interactiveObjects = [];
 
 function registerInteractive(obj, name) {
@@ -99,7 +188,7 @@ function registerInteractive(obj, name) {
 
 const karpetMesh = new THREE.Mesh(
   new THREE.BoxGeometry(8.5, 0.04, 4.2),
-  new THREE.MeshStandardMaterial({ color: 0x145a32, roughness: 0.9 })
+  new THREE.MeshStandardMaterial({ map: createCarpetTexture(), roughness: 0.9 })
 );
 karpetMesh.position.set(0, 0.02, -1.8);
 registerInteractive(karpetMesh, 'Karpet Sajadah');
@@ -120,7 +209,7 @@ mArch.position.set(0, 3.2, 0);
 
 const calCenter = new THREE.Mesh(
   new THREE.BoxGeometry(2.2, 2.8, 0.15),
-  new THREE.MeshStandardMaterial({ color: 0x1b4332 })
+  new THREE.MeshStandardMaterial({ map: createCalligraphyTexture('الله', '#1b4332', '#f1c40f') })
 );
 calCenter.position.set(0, 1.7, -0.05);
 
@@ -193,8 +282,60 @@ lampGroup.add(cable, ringGold, bulb);
 lampGroup.position.set(0, 4.3, -1);
 registerInteractive(lampGroup, 'Lampu Gantung');
 
+const fotoGroup = new THREE.Group();
+const frameOuter = new THREE.Mesh(new THREE.BoxGeometry(2.1, 1.45, 0.08), goldMat);
+const fotoMat = new THREE.MeshStandardMaterial({ map: createFallbackPhotoTexture(), roughness: 0.4 });
+
+const textureLoader = new THREE.TextureLoader();
+textureLoader.load(
+  'assets/placeholder.png',
+  (loadedTex) => {
+    fotoMat.map = loadedTex;
+    fotoMat.needsUpdate = true;
+  }
+);
+
+const fotoPlane = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 1.25), fotoMat);
+fotoPlane.position.z = 0.045;
+fotoGroup.add(frameOuter, fotoPlane);
+fotoGroup.position.set(-3.6, 2.5, -5.8);
+registerInteractive(fotoGroup, 'Foto Pengurus DKM');
+
+const jamMesh = new THREE.Mesh(
+  new THREE.BoxGeometry(1.8, 0.9, 0.1),
+  new THREE.MeshStandardMaterial({ map: createClockTexture(), emissive: 0x222222 })
+);
+jamMesh.position.set(3.4, 3.1, -5.8);
+registerInteractive(jamMesh, 'Jam Waktu Sholat');
+
+const fanGroup = new THREE.Group();
+const fanGuard = new THREE.Mesh(new THREE.TorusGeometry(0.45, 0.025, 10, 24), goldMat);
+const bladeGroup = new THREE.Group();
+for (let i = 0; i < 3; i++) {
+  const blade = new THREE.Mesh(
+    new THREE.BoxGeometry(0.12, 0.38, 0.02),
+    new THREE.MeshStandardMaterial({ color: 0x263238 })
+  );
+  blade.position.y = 0.18;
+  const pivot = new THREE.Group();
+  pivot.rotation.z = (i * Math.PI * 2) / 3;
+  pivot.add(blade);
+  bladeGroup.add(pivot);
+}
+fanGroup.add(fanGuard, bladeGroup);
+fanGroup.rotation.y = Math.PI / 2;
+fanGroup.position.set(-5.75, 3.4, 1.5);
+registerInteractive(fanGroup, 'Kipas Angin Dinding');
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
 function animate() {
   requestAnimationFrame(animate);
+  bladeGroup.rotation.z += 0.08;
   orbit.update();
   renderer.render(scene, camera);
 }
