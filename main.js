@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { TransformControls } from 'three/addons/controls/TransformControls.js';
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x87ceeb);
@@ -115,6 +116,16 @@ const orbit = new OrbitControls(camera, renderer.domElement);
 orbit.enableDamping = true;
 orbit.target.set(0, 1.8, -1.5);
 
+const transformControl = new TransformControls(camera, renderer.domElement);
+transformControl.addEventListener('dragging-changed', (e) => {
+  orbit.enabled = !e.value;
+});
+if (transformControl.isObject3D) {
+  scene.add(transformControl);
+} else if (typeof transformControl.getHelper === 'function') {
+  scene.add(transformControl.getHelper());
+}
+
 const hemiLight = new THREE.HemisphereLight(0xffffff, 0xd7ccc8, 0.7);
 scene.add(hemiLight);
 
@@ -131,6 +142,12 @@ sunLight.shadow.camera.top = d;
 sunLight.shadow.camera.bottom = -d;
 sunLight.shadow.bias = -0.0005;
 scene.add(sunLight);
+
+const mainLight = new THREE.PointLight(0xfff5e4, 1.5, 25);
+mainLight.position.set(0, 4.3, -1);
+mainLight.castShadow = true;
+mainLight.shadow.bias = -0.001;
+scene.add(mainLight);
 
 const floor = new THREE.Mesh(
   new THREE.BoxGeometry(12, 0.3, 12),
@@ -288,7 +305,7 @@ const fotoMat = new THREE.MeshStandardMaterial({ map: createFallbackPhotoTexture
 
 const textureLoader = new THREE.TextureLoader();
 textureLoader.load(
-  'assets/placeholder.png',
+  'assets/foto-kelompok.jpg',
   (loadedTex) => {
     fotoMat.map = loadedTex;
     fotoMat.needsUpdate = true;
@@ -326,6 +343,75 @@ fanGroup.add(fanGuard, bladeGroup);
 fanGroup.rotation.y = Math.PI / 2;
 fanGroup.position.set(-5.75, 3.4, 1.5);
 registerInteractive(fanGroup, 'Kipas Angin Dinding');
+
+const raycaster = new THREE.Raycaster();
+const mouse = new THREE.Vector2();
+
+window.addEventListener('pointerdown', (event) => {
+  if (event.target.closest('#ui-panel')) return;
+
+  mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
+  mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
+
+  raycaster.setFromCamera(mouse, camera);
+  const intersects = raycaster.intersectObjects(interactiveObjects, true);
+
+  if (intersects.length > 0) {
+    let target = intersects[0].object;
+    while (target.parent && !interactiveObjects.includes(target)) {
+      target = target.parent;
+    }
+    transformControl.attach(target);
+  }
+});
+
+document.getElementById('btn-front').addEventListener('click', () => {
+  camera.position.set(0, 2.4, 8.8);
+  orbit.target.set(0, 2, -2.5);
+});
+
+document.getElementById('btn-top').addEventListener('click', () => {
+  camera.position.set(0, 12.5, 0.1);
+  orbit.target.set(0, 0, -1);
+});
+
+document.getElementById('btn-day').addEventListener('click', () => {
+  scene.background = new THREE.Color(0x87ceeb);
+  scene.fog.color.set(0x87ceeb);
+  hemiLight.intensity = 0.7;
+  sunLight.intensity = 1.2;
+  mainLight.intensity = 1.5;
+  mainLight.color.set(0xfff5e4);
+  document.getElementById('light-intensity').value = 1.5;
+  document.getElementById('val-intensity').innerText = '1.5';
+  document.getElementById('light-color').value = '#fff5e4';
+});
+
+document.getElementById('btn-night').addEventListener('click', () => {
+  scene.background = new THREE.Color(0x090d16);
+  scene.fog.color.set(0x090d16);
+  hemiLight.intensity = 0.15;
+  sunLight.intensity = 0.05;
+  mainLight.intensity = 2.8;
+  mainLight.color.set(0xffb74d);
+  document.getElementById('light-intensity').value = 2.8;
+  document.getElementById('val-intensity').innerText = '2.8';
+  document.getElementById('light-color').value = '#ffb74d';
+});
+
+document.getElementById('light-intensity').addEventListener('input', (e) => {
+  const val = parseFloat(e.target.value);
+  mainLight.intensity = val;
+  document.getElementById('val-intensity').innerText = val;
+});
+
+document.getElementById('light-color').addEventListener('input', (e) => {
+  mainLight.color.set(e.target.value);
+});
+
+document.getElementById('mode-translate').addEventListener('click', () => transformControl.setMode('translate'));
+document.getElementById('mode-rotate').addEventListener('click', () => transformControl.setMode('rotate'));
+document.getElementById('mode-scale').addEventListener('click', () => transformControl.setMode('scale'));
 
 window.addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight;
